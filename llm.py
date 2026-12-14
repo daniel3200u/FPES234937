@@ -1,33 +1,71 @@
-import asyncio
-import os
 import sys
 from pathlib import Path
-from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
 
-load_dotenv()
-
-DEFAULT_SYSTEM_PROMPT = (
-    "You're a Biomedic Expert who help to analyst"
-    "knowledge graph Hetionet (Gene, Compound, Disease, SideEffect)."
+from config import (
+    DEFAULT_SYSTEM_PROMPT,
+    GOOGLE_API_KEY,
+    GOOGLE_GENAI_USE_VERTEXAI,
+    LLM_MODEL,
+    OPENAI_API_KEY,
+    OPENAI_BASE_URL,
+    OPENROUTER_API_KEY,
 )
+from graph import retrieve_from_graph, search_hetionet_graph
 
 
-def get_llm(model: str | None = None, temperature: float = 0.0) -> ChatOpenAI:
-    """Inisialisasi model ChatOpenAI melalui LangChain."""
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        raise RuntimeError(
-            "OPENAI_API_KEY belum diset. Buat file .env dengan isi:\n"
-            "OPENAI_API_KEY=sk-...\n"
-            "(Opsional: OPENAI_BASE_URL=... dan LLM_MODEL=gpt-4o-mini)"
+def extract_text(message: BaseMessage) -> str:
+    """Ambil teks bersih dari AIMessage (mendukung Gemini content blocks maupun string biasa)."""
+    text_attr = getattr(message, "text", None)
+    if isinstance(text_attr, str) and text_attr:
+        return text_attr
+    if isinstance(message.content, str):
+        return message.content
+    if isinstance(message.content, list):
+        parts = [
+            block.get("text", "")
+            for block in message.content
+            if isinstance(block, dict) and block.get("type") == "text"
+        ]
+        joined = "\n".join(p for p in parts if p)
+        if joined:
+            return joined
+    return str(message.content)
+
+
+def get_llm(model: str | None = None, temperature: float = 0.0) -> BaseChatModel:
+    """Inisialisasi model LLM via LangChain (Gemini / OpenRouter / OpenAI)."""
+    if GOOGLE_API_KEY:
+        resolved_model = model or LLM_MODEL
+        if GOOGLE_GENAI_USE_VERTEXAI is not None:
+            use_vertex = GOOGLE_GENAI_USE_VERTEXAI.lower() in {"true", "1"}
+        else:
+            use_vertex = GOOGLE_API_KEY.startswith("AQ.")
+
+        return ChatGoogleGenerativeAI(
+            model=resolved_model,
+            temperature=temperature,
+            api_key=GOOGLE_API_KEY,
+            vertexai=use_vertex,
         )
 
-    resolved_model = model or os.getenv("LLM_MODEL", "gpt-4o-mini")
-    base_url = os.getenv("OPENAI_BASE_URL") or None
+    api_key = OPENROUTER_API_KEY or OPENAI_API_KEY
+    if not api_key:
+        raise RuntimeError(
+            "API key belum diset di .env:\n"
+            "GOOGLE_API_KEY=... (atau OPENROUTER_API_KEY / OPENAI_API_KEY)"
+        )
 
+    base_url = (
+        OPENAI_BASE_URL or "https://openrouter.ai/api/v1"
+        if OPENROUTER_API_KEY
+        else (OPENAI_BASE_URL or None)
+    )
+    resolved_model = model or LLM_MODEL
     return ChatOpenAI(
         model=resolved_model,
         temperature=temperature,
@@ -43,12 +81,27 @@ def ask_llm(prompt: str, system_prompt: str = DEFAULT_SYSTEM_PROMPT) -> str:
         SystemMessage(content=system_prompt),
         HumanMessage(content=prompt),
     ]
-    response = llm.invoke(messages)
-    return str(response.content)
+    return extract_text(llm.invoke(messages))
+
+
+def ask_with_graph(
+    question: str,
+    entity: str,
+    rel_type: str | None = None,
+    limit: int = 25,
+) -> str:
+    """GraphRAG sederhana: ambil konteks dari Neo4j lalu kirim ke LLM."""
+    graph_context = retrieve_from_graph(entity=entity, rel_type=rel_type, limit=limit)
+    augmented_prompt = (
+        f"Konteks dari Knowledge Graph Hetionet:\n{graph_context}\n\n"
+        f"Pertanyaan:\n{question}\n\n"
+        "Jawab berdasarkan konteks graph di atas. Sebutkan jika informasi tidak ada di graph."
+    )
+    return ask_llm(augmented_prompt)
 
 
 async def load_mcp_tools(server_script: str = "server.py") -> list:
-    """Muat tools dari MCP server lokal jika file server dan adapter tersedia."""
+    """Muat tools tambahan dari MCP server jika server.py tersedia."""
     script_path = Path(server_script)
     if not script_path.exists():
         return []
@@ -73,33 +126,37 @@ async def load_mcp_tools(server_script: str = "server.py") -> list:
     return await client.get_tools()
 
 
-async def run_agent(
-    query: str,
+async def build_agent(
     server_script: str = "server.py",
     system_prompt: str = DEFAULT_SYSTEM_PROMPT,
-) -> str:
-    """Jalankan LangChain Agent (otomatis memakai MCP tools jika server.py tersedia)."""
+):
+    """Bangun instance LLM dan LangChain Agent."""
     llm = get_llm()
-    tools = await load_mcp_tools(server_script=server_script)
-
+    mcp_tools = await load_mcp_tools(server_script=server_script)
+    tools = [search_hetionet_graph, *mcp_tools]
     agent = create_agent(
         model=llm,
         tools=tools,
         system_prompt=system_prompt,
     )
+    return llm, agent
+
+
+async def run_agent(
+    query: str,
+    server_script: str = "server.py",
+    system_prompt: str = DEFAULT_SYSTEM_PROMPT,
+) -> str:
+    """Jalankan satu pertanyaan lewat LangChain Agent."""
+    _, agent = await build_agent(
+        server_script=server_script,
+        system_prompt=system_prompt,
+    )
     result = await agent.ainvoke({"messages": [("user", query)]})
-    return str(result["messages"][-1].content)
+    return extract_text(result["messages"][-1])
 
 
 if __name__ == "__main__":
-    user_query = (
-        " ".join(sys.argv[1:])
-        if len(sys.argv) > 1
-        else "Jelaskan secara singkat hubungan Compound dan Disease pada Hetionet."
-    )
+    from main import main
 
-    try:
-        answer = asyncio.run(run_agent(user_query))
-        print(answer)
-    except RuntimeError as err:
-        print(f"[Konfigurasi diperlukan] {err}")
+    main()
