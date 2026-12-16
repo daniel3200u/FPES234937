@@ -1,81 +1,93 @@
 import sys
 from pathlib import Path
+import httpx
 from langchain.agents import create_agent
-from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_openai import ChatOpenAI
 
 from config import (
     DEFAULT_SYSTEM_PROMPT,
-    GOOGLE_API_KEY,
-    GOOGLE_GENAI_USE_VERTEXAI,
     LLM_MODEL,
     OPENAI_API_KEY,
     OPENAI_BASE_URL,
-    OPENROUTER_API_KEY,
+    _normalize_base_url,
 )
-from graph import retrieve_from_graph, search_hetionet_graph
+from graph import (
+    ALL_GRAPH_TOOLS,
+    find_path_between_entities,
+    retrieve_from_graph,
+    trace_disease_pathway,
+    trace_gene_pathway,
+)
 
 
 def extract_text(message: BaseMessage) -> str:
-    """Ambil teks bersih dari AIMessage (mendukung Gemini content blocks maupun string biasa)."""
+    """Ambil teks bersih dari AIMessage."""
+    if isinstance(message.content, str):
+        return message.content
     text_attr = getattr(message, "text", None)
     if isinstance(text_attr, str) and text_attr:
         return text_attr
-    if isinstance(message.content, str):
-        return message.content
-    if isinstance(message.content, list):
-        parts = [
-            block.get("text", "")
-            for block in message.content
-            if isinstance(block, dict) and block.get("type") == "text"
-        ]
-        joined = "\n".join(p for p in parts if p)
-        if joined:
-            return joined
     return str(message.content)
 
 
-def get_llm(model: str | None = None, temperature: float = 0.0) -> BaseChatModel:
-    """Inisialisasi model LLM via LangChain (Gemini / OpenRouter / OpenAI)."""
-    if GOOGLE_API_KEY:
-        resolved_model = model or LLM_MODEL
-        if GOOGLE_GENAI_USE_VERTEXAI is not None:
-            use_vertex = GOOGLE_GENAI_USE_VERTEXAI.lower() in {"true", "1"}
-        else:
-            use_vertex = GOOGLE_API_KEY.startswith("AQ.")
-
-        return ChatGoogleGenerativeAI(
-            model=resolved_model,
-            temperature=temperature,
-            api_key=GOOGLE_API_KEY,
-            vertexai=use_vertex,
-        )
-
-    api_key = OPENROUTER_API_KEY or OPENAI_API_KEY
-    if not api_key:
+def detect_vllm_model(base_url: str, api_key: str) -> str:
+    """Ambil ID model yang sedang aktif langsung dari endpoint /v1/models di vLLM Kaggle."""
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "ngrok-skip-browser-warning": "true",
+    }
+    try:
+        resp = httpx.get(f"{base_url}/models", headers=headers, timeout=10.0)
+        resp.raise_for_status()
+        models = resp.json().get("data", [])
+        if models and models[0].get("id"):
+            return str(models[0]["id"])
+    except Exception as err:
         raise RuntimeError(
-            "API key belum diset di .env:\n"
-            "GOOGLE_API_KEY=... (atau OPENROUTER_API_KEY / OPENAI_API_KEY)"
+            f"Gagal menghubungi server vLLM di '{base_url}/models': {err}\n"
+            "Pastikan tunnel Kaggle (ngrok / cloudflare) sedang berjalan dan URL sudah benar."
+        ) from err
+
+    raise RuntimeError(
+        f"Endpoint '{base_url}/models' tidak mengembalikan daftar model. "
+        "Isi nama model secara manual pada LLM_MODEL."
+    )
+
+
+def get_llm(
+    model: str | None = None,
+    temperature: float = 0.0,
+    base_url: str | None = None,
+    api_key: str | None = None,
+) -> ChatOpenAI:
+    """Inisialisasi ChatOpenAI untuk server vLLM Kaggle."""
+    effective_url = _normalize_base_url(base_url) if base_url else OPENAI_BASE_URL
+    effective_key = (api_key or OPENAI_API_KEY or "EMPTY").strip() or "EMPTY"
+
+    if not effective_url or "isi-url-tunnel-kaggle-kamu" in effective_url:
+        raise RuntimeError(
+            "Silakan isi OPENAI_BASE_URL di file .env (atau di Sidebar Streamlit) dengan URL tunnel vLLM Kaggle\n"
+            "(contoh: https://xxxx.ngrok-free.app/v1)."
         )
 
-    base_url = (
-        OPENAI_BASE_URL or "https://openrouter.ai/api/v1"
-        if OPENROUTER_API_KEY
-        else (OPENAI_BASE_URL or None)
-    )
-    resolved_model = model or LLM_MODEL
+    requested_model = (model or LLM_MODEL).strip()
+    if not requested_model or requested_model.lower() == "auto":
+        resolved_model = detect_vllm_model(effective_url, effective_key)
+    else:
+        resolved_model = requested_model
+
     return ChatOpenAI(
         model=resolved_model,
         temperature=temperature,
-        api_key=api_key,
-        base_url=base_url,
+        api_key=effective_key,
+        base_url=effective_url,
+        default_headers={"ngrok-skip-browser-warning": "true"},
     )
 
 
 def ask_llm(prompt: str, system_prompt: str = DEFAULT_SYSTEM_PROMPT) -> str:
-    """Panggilan sinkron sederhana ke LLM tanpa tools/agent."""
+    """Panggilan sinkron sederhana ke vLLM tanpa tools/agent."""
     llm = get_llm()
     messages = [
         SystemMessage(content=system_prompt),
@@ -90,7 +102,7 @@ def ask_with_graph(
     rel_type: str | None = None,
     limit: int = 25,
 ) -> str:
-    """GraphRAG sederhana: ambil konteks dari Neo4j lalu kirim ke LLM."""
+    """GraphRAG langsung: ambil konteks dari Neo4j lalu kirim ke vLLM."""
     graph_context = retrieve_from_graph(entity=entity, rel_type=rel_type, limit=limit)
     augmented_prompt = (
         f"Konteks dari Knowledge Graph Hetionet:\n{graph_context}\n\n"
@@ -129,11 +141,20 @@ async def load_mcp_tools(server_script: str = "server.py") -> list:
 async def build_agent(
     server_script: str = "server.py",
     system_prompt: str = DEFAULT_SYSTEM_PROMPT,
+    model: str | None = None,
+    temperature: float = 0.0,
+    base_url: str | None = None,
+    api_key: str | None = None,
 ):
-    """Bangun instance LLM dan LangChain Agent."""
-    llm = get_llm()
+    """Bangun instance ChatOpenAI (vLLM) dan LangChain Agent."""
+    llm = get_llm(
+        model=model,
+        temperature=temperature,
+        base_url=base_url,
+        api_key=api_key,
+    )
     mcp_tools = await load_mcp_tools(server_script=server_script)
-    tools = [search_hetionet_graph, *mcp_tools]
+    tools = [*ALL_GRAPH_TOOLS, *mcp_tools]
     agent = create_agent(
         model=llm,
         tools=tools,
@@ -142,18 +163,164 @@ async def build_agent(
     return llm, agent
 
 
+async def _fallback_graph_rag_turn(
+    llm: ChatOpenAI,
+    user_input: str,
+    history: list,
+    system_prompt: str,
+) -> tuple[list, str, list[dict]]:
+    """Fallback GraphRAG (1-hop maupun 2-3 hop) jika vLLM dijalankan tanpa --enable-auto-tool-choice."""
+    extract_messages = [
+        SystemMessage(
+            content=(
+                "Classify the user's biomedical graph query into ONE of these formats "
+                "(translate all entity names into standard English / HGNC gene symbols):\n"
+                "- GENE|<gene_symbol>  (if asking about a gene -> compounds -> diseases -> side effects, e.g. GENE|PTGS2)\n"
+                "- DISEASE|<disease_en> (if asking about a disease -> genes/drugs -> side effects, e.g. DISEASE|diabetes mellitus)\n"
+                "- PATH|<entity_a_en>|<entity_b_en> (if asking how two entities are connected)\n"
+                "- ENTITY|<entity_en> (for general lookup of one compound/side effect/entity, e.g. ENTITY|Fever)\n"
+                "- NONE (if no biomedical entity is mentioned)\n"
+                "Reply ONLY with that single line, nothing else."
+            )
+        ),
+        HumanMessage(content=user_input),
+    ]
+    plan_resp = await llm.ainvoke(extract_messages)
+    plan_line = extract_text(plan_resp).strip().splitlines()[0].strip().strip("\"'`.")
+
+    graph_context = ""
+    tool_traces: list[dict] = []
+    parts = [p.strip() for p in plan_line.split("|")]
+    kind = parts[0].upper() if parts else "NONE"
+
+    if kind == "GENE" and len(parts) >= 2 and parts[1]:
+        graph_context = trace_gene_pathway(gene=parts[1], limit=10)
+        tool_traces.append({"tool": "trace_gene_pathway (GraphRAG)", "args": {"gene": parts[1]}, "output": graph_context})
+    elif kind == "DISEASE" and len(parts) >= 2 and parts[1]:
+        graph_context = trace_disease_pathway(disease=parts[1], limit=10)
+        tool_traces.append({"tool": "trace_disease_pathway (GraphRAG)", "args": {"disease": parts[1]}, "output": graph_context})
+    elif kind == "PATH" and len(parts) >= 3 and parts[1] and parts[2]:
+        graph_context = find_path_between_entities(entity_a=parts[1], entity_b=parts[2], max_hops=3)
+        tool_traces.append({"tool": "find_path_between_entities (GraphRAG)", "args": {"entity_a": parts[1], "entity_b": parts[2]}, "output": graph_context})
+    elif kind == "ENTITY" and len(parts) >= 2 and parts[1]:
+        graph_context = retrieve_from_graph(entity=parts[1], limit=25)
+        tool_traces.append({"tool": "retrieve_from_graph (GraphRAG)", "args": {"entity": parts[1]}, "output": graph_context})
+    elif kind != "NONE" and len(plan_line) <= 80:
+        graph_context = retrieve_from_graph(entity=plan_line, limit=25)
+        tool_traces.append({"tool": "retrieve_from_graph (GraphRAG)", "args": {"entity": plan_line}, "output": graph_context})
+
+    augmented_user = (
+        f"Konteks Knowledge Graph Neo4j Hetionet:\n{graph_context}\n\nPertanyaan User: {user_input}"
+        if graph_context
+        else user_input
+    )
+
+    response = await llm.ainvoke(
+        [SystemMessage(content=system_prompt), *history, HumanMessage(content=augmented_user)]
+    )
+    answer = extract_text(response)
+    new_history = [*history, HumanMessage(content=user_input), response]
+    return new_history, answer, tool_traces
+
+
+def _extract_new_tool_traces(new_messages: list[BaseMessage]) -> list[dict]:
+    """Ambil daftar pemanggilan tool & outputnya pada giliran percakapan terbaru."""
+    call_args_by_id: dict[str, dict] = {}
+    traces: list[dict] = []
+
+    for msg in new_messages:
+        if isinstance(msg, AIMessage) and getattr(msg, "tool_calls", None):
+            for tc in msg.tool_calls:
+                tc_id = tc.get("id", "")
+                call_args_by_id[tc_id] = {
+                    "name": tc.get("name", "tool"),
+                    "args": tc.get("args", {}),
+                }
+        elif isinstance(msg, ToolMessage):
+            tc_id = getattr(msg, "tool_call_id", "")
+            meta = call_args_by_id.get(tc_id, {})
+            traces.append(
+                {
+                    "tool": meta.get("name") or getattr(msg, "name", None) or "graph_tool",
+                    "args": meta.get("args", {}),
+                    "output": extract_text(msg),
+                }
+            )
+    return traces
+
+
+async def run_chat_turn(
+    llm: ChatOpenAI,
+    agent,
+    user_input: str,
+    history: list,
+    tools_supported: bool = True,
+    system_prompt: str = DEFAULT_SYSTEM_PROMPT,
+) -> tuple[list, str, list[dict], bool]:
+    """
+    Proses 1 giliran pesan dalam sesi chat (dipakai bersama oleh CLI main.py dan UI Streamlit app.py).
+    Mengembalikan: (new_history, answer, tool_traces, tools_supported)
+    """
+    prev_len = len(history)
+    turn_messages = [*history, HumanMessage(content=user_input)]
+
+    if tools_supported:
+        try:
+            result = await agent.ainvoke({"messages": turn_messages})
+            new_history = list(result["messages"])
+            added_msgs = new_history[prev_len:]
+            traces = _extract_new_tool_traces(added_msgs)
+            answer = extract_text(new_history[-1])
+            return new_history, answer, traces, True
+        except Exception as tool_err:
+            err_text = str(tool_err).lower()
+            if any(
+                kw in err_text
+                for kw in (
+                    "enable-auto-tool-choice",
+                    "tool-call-parser",
+                    "tool choice",
+                    "tool_choice",
+                    "support tool",
+                )
+            ):
+                new_history, answer, traces = await _fallback_graph_rag_turn(
+                    llm=llm,
+                    user_input=user_input,
+                    history=history,
+                    system_prompt=system_prompt,
+                )
+                return new_history, answer, traces, False
+            raise
+
+    new_history, answer, traces = await _fallback_graph_rag_turn(
+        llm=llm,
+        user_input=user_input,
+        history=history,
+        system_prompt=system_prompt,
+    )
+    return new_history, answer, traces, False
+
+
 async def run_agent(
     query: str,
     server_script: str = "server.py",
     system_prompt: str = DEFAULT_SYSTEM_PROMPT,
 ) -> str:
     """Jalankan satu pertanyaan lewat LangChain Agent."""
-    _, agent = await build_agent(
+    llm, agent = await build_agent(
         server_script=server_script,
         system_prompt=system_prompt,
     )
-    result = await agent.ainvoke({"messages": [("user", query)]})
-    return extract_text(result["messages"][-1])
+    _, answer, _, _ = await run_chat_turn(
+        llm=llm,
+        agent=agent,
+        user_input=query,
+        history=[],
+        tools_supported=True,
+        system_prompt=system_prompt,
+    )
+    return answer
 
 
 if __name__ == "__main__":

@@ -1,9 +1,8 @@
 import asyncio
 import sys
-from langchain_core.messages import HumanMessage, SystemMessage
 
-from config import DEFAULT_SYSTEM_PROMPT
-from llm import build_agent, extract_text
+from config import DEFAULT_SYSTEM_PROMPT, OPENAI_BASE_URL
+from llm import build_agent, run_chat_turn
 
 
 async def chat_session(
@@ -11,17 +10,17 @@ async def chat_session(
     server_script: str = "server.py",
     system_prompt: str = DEFAULT_SYSTEM_PROMPT,
 ) -> None:
-    """Sesi chat interaktif berkelanjutan (menyimpan riwayat percakapan) sampai Ctrl+C."""
+    """Sesi chat interaktif CLI berkelanjutan (menyimpan riwayat percakapan) sampai Ctrl+C."""
     llm, agent = await build_agent(
         server_script=server_script,
         system_prompt=system_prompt,
     )
     history: list = []
     tools_supported = True
-    active_model = getattr(llm, "model", None) or getattr(llm, "model_name", "unknown")
 
-    print("=== Sesi Chat Biomedis Hetionet ===")
-    print(f"Model aktif : {active_model}")
+    print("=== Sesi Chat Biomedis Hetionet (vLLM) ===")
+    print(f"Endpoint    : {OPENAI_BASE_URL}")
+    print(f"Model aktif : {llm.model_name}")
     print("Ketik '/reset' untuk menghapus riwayat sesi, atau tekan Ctrl+C untuk keluar.")
 
     pending_query = initial_query
@@ -42,38 +41,21 @@ async def chat_session(
             print("[Sesi direset]")
             continue
 
-        turn_messages = [*history, HumanMessage(content=user_input)]
-
         try:
-            if tools_supported:
-                try:
-                    result = await agent.ainvoke({"messages": turn_messages})
-                    history = list(result["messages"])
-                    answer = extract_text(history[-1])
-                except Exception as tool_err:
-                    err_text = str(tool_err).lower()
-                    if "tool" in err_text and (
-                        "support" in err_text or "endpoint" in err_text or "400" in err_text
-                    ):
-                        print(
-                            "[Info] Model ini tidak mendukung tool-calling; "
-                            "beralih ke mode chat biasa untuk sesi ini."
-                        )
-                        tools_supported = False
-                        response = await llm.ainvoke(
-                            [SystemMessage(content=system_prompt), *turn_messages]
-                        )
-                        history = [*turn_messages, response]
-                        answer = extract_text(response)
-                    else:
-                        raise
-            else:
-                response = await llm.ainvoke(
-                    [SystemMessage(content=system_prompt), *turn_messages]
+            prev_supported = tools_supported
+            history, answer, _, tools_supported = await run_chat_turn(
+                llm=llm,
+                agent=agent,
+                user_input=user_input,
+                history=history,
+                tools_supported=tools_supported,
+                system_prompt=system_prompt,
+            )
+            if prev_supported and not tools_supported:
+                print(
+                    "[Info] Server vLLM tidak menyalakan --enable-auto-tool-choice; "
+                    "otomatis beralih ke mode GraphRAG Neo4j langsung."
                 )
-                history = [*turn_messages, response]
-                answer = extract_text(response)
-
             print(f"\nAsisten:\n{answer}")
         except Exception as err:
             print(f"\n[Error saat memproses pesan] {err}")
