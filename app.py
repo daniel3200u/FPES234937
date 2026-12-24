@@ -10,7 +10,10 @@ from config import (
     OPENAI_BASE_URL,
 )
 from graph import (
+    find_louvain_community_members,
     find_path_between_entities,
+    find_similar_nodes,
+    find_top_central_nodes,
     retrieve_from_graph,
     trace_disease_pathway,
     trace_gene_pathway,
@@ -81,12 +84,13 @@ with st.sidebar:
         st.rerun()
 
     st.divider()
-    st.subheader("💡 Contoh Pertanyaan (2–3 Hop)")
+    st.subheader("💡 Contoh Pertanyaan")
     sample_questions = [
         "Lacak gen PTGS2: compound apa saja yang mengikatnya, penyakit apa yang diobati, dan efek samping apa yang muncul?",
-        "Untuk penyakit asma, gen apa yang terkait, obat apa yang menargetkan gen tersebut, dan apa efek sampingnya?",
+        "Cari 10 obat yang profil biologisnya paling mirip dengan Ibuprofen menggunakan Jaccard Similarity!",
+        "Tampilkan 10 Gene dengan Degree Centrality tertinggi di graf Hetionet!",
+        "Apa saja anggota utama dalam komunitas Louvain yang sama dengan penyakit asma?",
         "Bagaimana jalur hubungan antara gen EGFR dengan efek samping demam?",
-        "Obat apa saja yang menyebabkan efek samping demam menurut Hetionet?",
     ]
     for idx, q in enumerate(sample_questions):
         if st.button(q, key=f"sample_{idx}", use_container_width=True):
@@ -174,20 +178,23 @@ with tab_chat:
 
 # ----------------- TAB 2: GRAPH EXPLORER -----------------
 with tab_explorer:
-    st.subheader("Uji Langsung Traversal Neo4j (Tanpa LLM)")
+    st.subheader("Uji Langsung Traversal & Algoritma Graf Neo4j (Tanpa LLM)")
     mode = st.selectbox(
-        "Pilih Mode Traversal Graph:",
+        "Pilih Mode Analisis Graph:",
         [
             "1. Rantai 2–3 Hop dari Gene (Gene -> Compound -> Disease & SideEffect)",
             "2. Rantai 2–3 Hop dari Disease (Disease -> Gene & Compound -> SideEffect)",
             "3. Pencari Jalur Multi-Hop antara 2 Entitas",
-            "4. Pencarian Tetangga Langsung (1-Hop)",
+            "4. Centrality — Top Entitas Hub (Degree) & Bridge (Betweenness)",
+            "5. Node Similarity — Kemiripan Profil Biologis (Jaccard)",
+            "6. Louvain Community — Klaster Ekosistem Medis",
+            "7. Pencarian Tetangga Langsung (1-Hop)",
         ],
     )
 
     if mode.startswith("1."):
         col1, col2 = st.columns([3, 1])
-        gene_in = col1.text_input("Simbol Gene (HGNC / Entrez)", value="PTGS2")
+        gene_in = col1.text_input("Simbol Gene (HGNC)", value="PTGS2")
         lim_in = col2.number_input("Maks Compound", min_value=1, max_value=30, value=8)
         if st.button("Telusuri Rantai Gene", type="primary"):
             with st.spinner("Query ke Neo4j AuraDB..."):
@@ -226,9 +233,53 @@ with tab_explorer:
                 except Exception as err:
                     st.error(str(err))
 
+    elif mode.startswith("4."):
+        col1, col2, col3 = st.columns([2, 2, 1])
+        lbl_in = col1.selectbox("Tipe Entitas", ["Gene", "Compound", "Disease", "SideEffect"])
+        met_in = col2.selectbox(
+            "Algoritma Centrality",
+            ["degree (Hub / Koneksi Terbanyak)", "betweenness (Bridge / Jembatan)"],
+        )
+        lim_in = col3.number_input("Top N", min_value=1, max_value=50, value=10)
+        if st.button("Hitung Centrality", type="primary"):
+            with st.spinner("Mengambil ranking Centrality dari Neo4j..."):
+                try:
+                    metric_key = "betweenness" if met_in.startswith("betweenness") else "degree"
+                    st.code(
+                        find_top_central_nodes(label=lbl_in, metric=metric_key, limit=int(lim_in)),
+                        language="text",
+                    )
+                except Exception as err:
+                    st.error(str(err))
+
+    elif mode.startswith("5."):
+        col1, col2 = st.columns([3, 1])
+        sim_ent = col1.text_input("Nama Entitas Acuan (Inggris)", value="Ibuprofen")
+        lim_in = col2.number_input("Top N Mirip", min_value=1, max_value=30, value=10)
+        if st.button("Cari Entitas Paling Mirip (Jaccard)", type="primary"):
+            with st.spinner("Menghitung Jaccard Similarity di Neo4j..."):
+                try:
+                    st.code(find_similar_nodes(entity=sim_ent, limit=int(lim_in)), language="text")
+                except Exception as err:
+                    st.error(str(err))
+
+    elif mode.startswith("6."):
+        col1, col2 = st.columns([3, 1])
+        comm_ent = col1.text_input("Nama Entitas (Inggris)", value="asthma")
+        lim_in = col2.number_input("Maks Anggota", min_value=1, max_value=50, value=15)
+        if st.button("Lihat Anggota Komunitas Louvain", type="primary"):
+            with st.spinner("Mengambil klaster Louvain dari Neo4j..."):
+                try:
+                    st.code(
+                        find_louvain_community_members(entity=comm_ent, limit=int(lim_in)),
+                        language="text",
+                    )
+                except Exception as err:
+                    st.error(str(err))
+
     else:
         col1, col2, col3 = st.columns([2, 1, 1])
-        ent_in = col1.text_input("Nama / ID Entitas (Inggris)", value="Aspirin")
+        ent_in = col1.text_input("Nama Entitas (Inggris)", value="Acetylsalicylic acid")
         rel_in = col2.selectbox(
             "Filter Relasi",
             ["(Semua)", "TREATS", "PALLIATES", "CAUSES", "BINDS", "ASSOCIATES", "RESEMBLES"],

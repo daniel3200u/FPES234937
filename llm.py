@@ -14,8 +14,12 @@ from config import (
 )
 from graph import (
     ALL_GRAPH_TOOLS,
+    find_louvain_community_members,
     find_path_between_entities,
+    find_similar_nodes,
+    find_top_central_nodes,
     retrieve_from_graph,
+    trace_compound_pathway,
     trace_disease_pathway,
     trace_gene_pathway,
 )
@@ -173,13 +177,23 @@ async def _fallback_graph_rag_turn(
     extract_messages = [
         SystemMessage(
             content=(
-                "Classify the user's biomedical graph query into ONE of these formats "
-                "(translate all entity names into standard English / HGNC gene symbols):\n"
-                "- GENE|<gene_symbol>  (if asking about a gene -> compounds -> diseases -> side effects, e.g. GENE|PTGS2)\n"
-                "- DISEASE|<disease_en> (if asking about a disease -> genes/drugs -> side effects, e.g. DISEASE|diabetes mellitus)\n"
-                "- PATH|<entity_a_en>|<entity_b_en> (if asking how two entities are connected)\n"
-                "- ENTITY|<entity_en> (for general lookup of one compound/side effect/entity, e.g. ENTITY|Fever)\n"
-                "- NONE (if no biomedical entity is mentioned)\n"
+                "You are an entity extractor for a biomedical graph query router.\n"
+                "CRITICAL RULE: Extract ONLY the entity name that ALREADY APPEARS explicitly in the user's question. "
+                "NEVER guess or invent an answer entity!\n"
+                "- Example 1: 'penyakit apa yang diobati oleh aspirin?' -> mentions drug 'aspirin', so output: COMPOUND|Acetylsalicylic acid\n"
+                "- Example 2: 'obat apa yang mengobati asma?' -> mentions disease 'asma', so output: DISEASE|asthma\n"
+                "- Example 3: 'obat apa yang menyebabkan demam?' -> mentions side effect 'demam', so output: ENTITY|Fever\n\n"
+                "Translate all extracted entity names into standard English / DrugBank generic names / HGNC gene symbols "
+                "(e.g. Aspirin -> Acetylsalicylic acid, Paracetamol -> Acetaminophen, demam -> Fever), and output ONE line:\n"
+                "- COMPOUND|<drug_en> (when the user names a drug/compound and asks what diseases it treats, its genes, or side effects)\n"
+                "- GENE|<gene_symbol> (when the user names a gene, e.g. GENE|PTGS2)\n"
+                "- DISEASE|<disease_en> (when the user names a specific disease, e.g. DISEASE|diabetes mellitus)\n"
+                "- PATH|<entity_a_en>|<entity_b_en> (when the user names TWO entities and asks their connection)\n"
+                "- CENTRALITY|<Gene/Compound/Disease/SideEffect>|<degree or betweenness> (when asking top central/hub/bridge entities)\n"
+                "- SIMILAR|<entity_en> (when asking for entities similar to a named entity, e.g. SIMILAR|Ibuprofen)\n"
+                "- COMMUNITY|<entity_en> (when asking for the Louvain cluster/community of a named entity)\n"
+                "- ENTITY|<entity_en> (for general 1-hop lookup of a named side effect or entity, e.g. ENTITY|Fever)\n"
+                "- NONE (if no biomedical query is present)\n"
                 "Reply ONLY with that single line, nothing else."
             )
         ),
@@ -193,7 +207,20 @@ async def _fallback_graph_rag_turn(
     parts = [p.strip() for p in plan_line.split("|")]
     kind = parts[0].upper() if parts else "NONE"
 
-    if kind == "GENE" and len(parts) >= 2 and parts[1]:
+    if kind == "COMPOUND" and len(parts) >= 2 and parts[1]:
+        graph_context = trace_compound_pathway(compound=parts[1])
+        tool_traces.append({"tool": "trace_compound_pathway (GraphRAG)", "args": {"compound": parts[1]}, "output": graph_context})
+    elif kind == "CENTRALITY" and len(parts) >= 2 and parts[1]:
+        metric_arg = parts[2] if len(parts) >= 3 and parts[2] else "degree"
+        graph_context = find_top_central_nodes(label=parts[1], metric=metric_arg, limit=10)
+        tool_traces.append({"tool": "find_top_central_nodes (GraphRAG)", "args": {"label": parts[1], "metric": metric_arg}, "output": graph_context})
+    elif kind == "SIMILAR" and len(parts) >= 2 and parts[1]:
+        graph_context = find_similar_nodes(entity=parts[1], limit=10)
+        tool_traces.append({"tool": "find_similar_nodes (GraphRAG)", "args": {"entity": parts[1]}, "output": graph_context})
+    elif kind == "COMMUNITY" and len(parts) >= 2 and parts[1]:
+        graph_context = find_louvain_community_members(entity=parts[1], limit=15)
+        tool_traces.append({"tool": "find_louvain_community_members (GraphRAG)", "args": {"entity": parts[1]}, "output": graph_context})
+    elif kind == "GENE" and len(parts) >= 2 and parts[1]:
         graph_context = trace_gene_pathway(gene=parts[1], limit=10)
         tool_traces.append({"tool": "trace_gene_pathway (GraphRAG)", "args": {"gene": parts[1]}, "output": graph_context})
     elif kind == "DISEASE" and len(parts) >= 2 and parts[1]:
@@ -210,7 +237,10 @@ async def _fallback_graph_rag_turn(
         tool_traces.append({"tool": "retrieve_from_graph (GraphRAG)", "args": {"entity": plan_line}, "output": graph_context})
 
     augmented_user = (
-        f"Konteks Knowledge Graph Neo4j Hetionet:\n{graph_context}\n\nPertanyaan User: {user_input}"
+        f"Konteks Knowledge Graph Neo4j Hetionet:\n{graph_context}\n\n"
+        f"Pertanyaan User: {user_input}\n\n"
+        "INSTRUKSI PENTING: Jawab HANYA berdasarkan fakta yang tertulis pada Konteks Knowledge Graph Neo4j Hetionet di atas. "
+        "DILARANG mengarang klaim di luar konteks graf. Jika konteks graf menyatakan data tidak ditemukan, sampaikan dengan jujur bahwa data tidak ditemukan di graf Hetionet."
         if graph_context
         else user_input
     )
