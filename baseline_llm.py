@@ -2,9 +2,6 @@ from openai import OpenAI
 from config import LLM_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL
 from llm import detect_vllm_model, strip_thinking
 
-DEFAULT_BASELINE_URL = OPENAI_BASE_URL or "https://8099-136-87-103-234.ngrok-free.app/v1"
-DEFAULT_BASELINE_KEY = OPENAI_API_KEY or "Noblesse12"
-
 BASELINE_SYSTEM_PROMPT = (
     "You're a Biomedic Expert who helps analyze biomedical concepts "
     "(Gene, Compound, Disease, SideEffect). "
@@ -22,11 +19,13 @@ def get_baseline_client_and_model(
     api_key: str | None = None,
     model: str | None = None,
 ) -> tuple[OpenAI, str]:
-    resolved_url = base_url or DEFAULT_BASELINE_URL
-    resolved_key = api_key or DEFAULT_BASELINE_KEY
-    requested_model = (model or LLM_MODEL or "Qwen/Qwen3-8B-AWQ").strip()
+    resolved_url = base_url or OPENAI_BASE_URL
+    resolved_key = api_key or OPENAI_API_KEY
+    if not resolved_url:
+        raise RuntimeError("OPENAI_BASE_URL belum diset di file .env.")
+    requested_model = (model or LLM_MODEL).strip()
 
-    if requested_model.lower() == "auto":
+    if not requested_model or requested_model.lower() == "auto":
         resolved_model = detect_vllm_model(resolved_url, resolved_key)
     else:
         resolved_model = requested_model

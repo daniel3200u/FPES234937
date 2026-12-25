@@ -85,10 +85,11 @@ Atau dapat dijalankan secara mandiri dengan potongan skrip OpenAI client berikut
 
 ```python
 from openai import OpenAI
+from config import LLM_MODEL, OPENAI_API_KEY, OPENAI_BASE_URL
 
 client = OpenAI(
-    base_url="https://8099-136-87-103-234.ngrok-free.app/v1",
-    api_key="Noblesse12",
+    base_url=OPENAI_BASE_URL,
+    api_key=OPENAI_API_KEY,
     timeout=120,
 )
 
@@ -127,7 +128,7 @@ while True:
 
     try:
         stream = client.chat.completions.create(
-            model="Qwen/Qwen3-8B-AWQ",
+            model=LLM_MODEL,
             messages=messages,
             stream=True,
             temperature=0.7,
