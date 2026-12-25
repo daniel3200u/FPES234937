@@ -1,0 +1,212 @@
+{
+  "evaluated_at": "2026-12-25T18:18:18",
+  "endpoint": "https://a08e-34-16-129-104.ngrok-free.app/v1",
+  "model": "Qwen/Qwen3-8B-AWQ",
+  "tabel_token": {
+    "per_pertanyaan": [
+      {
+        "no": 1,
+        "masuk_tanpa": 6,
+        "keluar_tanpa": 150,
+        "total_tanpa": 156,
+        "masuk_dengan": 6,
+        "keluar_dengan": 33,
+        "total_dengan": 39,
+        "selisih_persen": -75.0
+      },
+      {
+        "no": 2,
+        "masuk_tanpa": 7,
+        "keluar_tanpa": 147,
+        "total_tanpa": 154,
+        "masuk_dengan": 7,
+        "keluar_dengan": 31,
+        "total_dengan": 38,
+        "selisih_persen": -75.32
+      },
+      {
+        "no": 3,
+        "masuk_tanpa": 19,
+        "keluar_tanpa": 236,
+        "total_tanpa": 255,
+        "masuk_dengan": 19,
+        "keluar_dengan": 112,
+        "total_dengan": 131,
+        "selisih_persen": -48.63
+      },
+      {
+        "no": 4,
+        "masuk_tanpa": 11,
+        "keluar_tanpa": 238,
+        "total_tanpa": 249,
+        "masuk_dengan": 11,
+        "keluar_dengan": 207,
+        "total_dengan": 218,
+        "selisih_persen": -12.45
+      },
+      {
+        "no": 5,
+        "masuk_tanpa": 20,
+        "keluar_tanpa": 152,
+        "total_tanpa": 172,
+        "masuk_dengan": 20,
+        "keluar_dengan": 62,
+        "total_dengan": 82,
+        "selisih_persen": -52.33
+      }
+    ],
+    "rata_rata": {
+      "masuk_tanpa": 12.6,
+      "keluar_tanpa": 184.6,
+      "total_tanpa": 197.2,
+      "masuk_dengan": 12.6,
+      "keluar_dengan": 89.0,
+      "total_dengan": 101.6,
+      "selisih_persen": -52.75
+    }
+  },
+  "results": [
+    {
+      "no": 1,
+      "id": "Q1",
+      "category": "Fakta satu hop",
+      "question": "apa efek samping obat ibuprofen ?",
+      "without_graphrag": {
+        "answer": "Ibuprofen adalah obat antiinflamasi non-steroid (NSAID) yang digunakan untuk mengurangi nyeri, demam, dan peradangan. Efek samping dari ibuprofen dapat terjadi baik secara ringan maupun berat, tergantung pada dosis, durasi penggunaan, dan kondisi kesehatan pasien. Efek samping umum yang mungkin terjadi meliputi gangguan pencernaan seperti sakit perut, mual, muntah, dan diare. Selain itu, ibuprofen dapat menyebabkan gangguan pada sistem gastrointestinal seperti gastritis atau ulkus lambung, terutama jika digunakan dalam jangka panjang atau dalam dosis tinggi. Efek samping lain yang mungkin terjadi termasuk kelelahan, kebingungan, dan reaksi alergi seperti gatal atau ruam kulit. Dalam kasus jarang, penggunaan ibuprofen dapat menyebabkan reaksi anafilaksis, yang merupakan reaksi alergi berat yang memerlukan penanganan darurat. Selain itu, ibuprofen juga dapat memengaruhi fungsi ginjal, terutama pada pasien dengan penyakit ginjal atau yang mengalami dehidrasi. Oleh karena itu, penggunaan ibuprofen sebaiknya diawasi oleh tenaga medis, terutama pada pasien dengan riwayat penyakit tertentu atau yang sedang mengonsumsi obat lain.",
+        "latency_sec": 10.85,
+        "masuk_token": 6,
+        "keluar_token": 150,
+        "total_token": 156
+      },
+      "with_graphrag": {
+        "answer": "Efek samping dari obat Ibuprofen meliputi perdarahan saluran cerna, waktu pembekuan darah diperpanjang, dermatitis bulosa, penurunan hemoglobin, kelelahan, gangguan ginjal, gangguan kognitif, penyakit Crohn, pusing, leukomalacia periventrikular, rambut rontok, buta warna, pancreatitis, kolesistasis.",
+        "latency_sec": 10.94,
+        "masuk_token": 6,
+        "keluar_token": 33,
+        "total_token": 39,
+        "graph_traces": [
+          {
+            "tool": "trace_compound_effect",
+            "args": {
+              "compound": "Ibuprofen"
+            },
+            "output": "Profil Graf Neo4j Hetionet untuk Compound 'Ibuprofen':\n- Mengobati langsung (TREATS) Disease      : tidak tercatat\n- Meringankan gejala (PALLIATES) Disease   : osteoarthritis\n- Mengikat target Gene (BINDS)             : PTGS1, SLCO2B1, CYP2C9, BCL2, SLC22A11, PLAT, PPARG, CYP2C8, CXCL8, FABP2, THBD, UGT2B7, ABCB1, UGT1A3, CYP2C19\n- Senyawa/obat serupa (RESEMBLES)          : Metyrosine, Suprofen, Naproxen, Carprofen, Fenoprofen, Esmolol, Atenolol, Flurbiprofen\n- Contoh efek samping (CAUSES SideEffect)  : Gastrointestinal haemorrhage, Bleeding time prolonged, Dermatitis bullous, Haemoglobin decreased, Exhaustion, Renal impairment, Cognitive disorder, Crohn's disease, Acute coronary syndrome, Dizziness, Periventricular leukomalacia, Alopecia, Scotoma, Pancreatitis, Cholestasis"
+          }
+        ]
+      },
+      "selisih_token_persen": -75.0
+    },
+    {
+      "no": 2,
+      "id": "Q2",
+      "category": "Fakta satu hop",
+      "question": "penyakit apa yang diobati oleh aspirin ?",
+      "without_graphrag": {
+        "answer": "Aspirin, yang dikenal secara kimia sebagai **acetylsalicylic acid (ASA)**, digunakan untuk mengobati berbagai kondisi medis yang terkait dengan peradangan dan pembekuan darah. Aspirin bekerja dengan menghambat enzim **cyclooxygenase (COX)**, yang berperan dalam sintesis prostaglandin, senyawa yang terlibat dalam peradangan dan pengendalian pembekuan darah.\n\nAspirin digunakan untuk mengatasi nyeri ringan hingga sedang, demam, dan peradangan, seperti pada **artritis reumatoid** atau **artritis rematoid**. Selain itu, aspirin juga digunakan sebagai **antiplatelet agent** (penghambat pembekuan darah) untuk mencegah pembentukan bekuan darah, sehingga digunakan dalam pencegahan serangan jantung dan stroke pada pasien yang berisiko tinggi. Namun, penggunaan aspirin dalam dosis tinggi atau jangka panjang dapat menyebabkan efek samping seperti **perdarahan lambung**, **gastroesofageal reflux disease (GERD)**, dan **gangguan fungsi ginjal**.\n\nDalam penggunaan aspirin, penting untuk mempertimbangkan risiko dan manfaatnya, terutama pada pasien dengan riwayat penyakit lambung, ginjal, atau kehamilan. Dosis dan durasi penggunaan harus disesuaikan dengan kondisi kesehatan individu serta rekomendasi dari dokter.",
+        "latency_sec": 10.3,
+        "masuk_token": 7,
+        "keluar_token": 147,
+        "total_token": 154
+      },
+      "with_graphrag": {
+        "answer": "Aspirin, yang secara kimia dikenal sebagai **Acetylsalicylic acid**, digunakan untuk mengobati berbagai penyakit seperti **diabetes mellitus**, **hypertension**, dan **arthritis**. Selain itu, aspirin juga digunakan untuk mengurangi gejala seperti **headache** dan **fever**.",
+        "latency_sec": 6.06,
+        "masuk_token": 7,
+        "keluar_token": 31,
+        "total_token": 38,
+        "graph_traces": []
+      },
+      "selisih_token_persen": -75.32
+    },
+    {
+      "no": 3,
+      "id": "Q3",
+      "category": "Multi-hop 2 hop",
+      "question": "Senyawa obat apa saja yang mengikat gen BRAF, dan penyakit apa saja yang dapat diobati oleh masing-masing senyawa tersebut?",
+      "without_graphrag": {
+        "answer": "Berdasarkan pengetahuan biomedis yang tersedia, tidak ada senyawa obat yang secara langsung mengikat gen BRAF secara spesifik dalam konteks penggunaan klinis. Namun, beberapa senyawa obat dapat memengaruhi ekspresi atau aktivitas protein yang dihasilkan dari gen BRAF, seperti BRAFV600E, yang merupakan mutasi aktif dari protein BRAF. Berikut adalah beberapa senyawa obat yang digunakan dalam pengobatan penyakit yang terkait dengan mutasi BRAF:\n\n1. **Vemurafenib (PLX4032)** – merupakan inhibitor kinase BRAF yang bekerja dengan menghambat aktivitas BRAFV600E. Senyawa ini digunakan untuk pengobatan **kanker kulit melanoma** yang memiliki mutasi BRAFV600E. Vemurafenib menghambat aktivitas BRAF dan mengurangi pertumbuhan sel kanker.\n\n2. **Dabrafenib (PLX445)** – juga merupakan inhibitor kinase BRAF, bekerja dengan cara yang serupa dengan Vemurafenib. Dabrafenib digunakan untuk pengobatan **kanker kulit melanoma** dengan mutasi BRAFV600E, terutama dalam kombinasi dengan inhibitor MEK seperti Trametinib.\n\n3. **Trametinib (GSK3118)** – meskipun bukan inhibitor BRAF langsung, Trametinib adalah inhibitor MEK yang sering digunakan bersama dengan inhibitor BRAF untuk pengobatan **kanker kulit melanoma** yang memiliki mutasi BRAF. Ini membantu mencegah resistan terhadap terapi BRAF.\n\n4. **Cobimetinib (WYE-354)** – juga merupakan inhibitor MEK, serupa dengan Trametinib, dan digunakan dalam kombinasi dengan inhibitor BRAF untuk pengobatan **kanker kulit melanoma** yang memiliki mutasi BRAF.\n\nKesimpulannya, tidak ada senyawa obat yang secara langsung mengikat gen BRAF, tetapi senyawa-senyawa seperti Vemurafenib, Dabrafenib, Trametinib, dan Cobimetinib bekerja dengan menghambat aktivitas protein BRAF atau jalur sinyal yang terkait, sehingga dapat digunakan untuk pengobatan penyakit seperti **kanker kulit melanoma** yang memiliki mutasi BRAF.",
+        "latency_sec": 16.13,
+        "masuk_token": 19,
+        "keluar_token": 236,
+        "total_token": 255
+      },
+      "with_graphrag": {
+        "answer": "Senyawa obat yang mengikat gen BRAF meliputi Sorafenib, Vemurafenib, Nilotinib, Dabrafenib, dan Regorafenib. Berikut penyakit yang dapat diobati oleh masing-masing senyawa tersebut:\n\n1. **Sorafenib**:\n   - Mengobati: Kanker hati, kanker tiroid, dan kanker ginjal.\n\n2. **Vemurafenib**:\n   - Mengobati: Kanker melanoma dan kanker kulit.\n\n3. **Nilotinib**:\n   - Mengobati: Kanker hematologis.\n\n4. **Dabrafenib**:\n   - Tidak tercatat terapi langsung untuk penyakit tertentu, tetapi memiliki efek samping seperti dermatitis bullous, gangguan jaringan ikat, pusing, rambut rontok, pancreatitis, ruam vesikular, mual, dan ruam pustular.\n\n5. **Regorafenib**:\n   - Tidak tercatat terapi langsung untuk penyakit tertentu, tetapi memiliki efek samping seperti gangguan jaringan ikat, sindrom koroner akut, rambut rontok, mual, infeksi NOS, infark miokard, peningkatan rasio internasional normalisasi, dan malnutrisi.",
+        "latency_sec": 15.74,
+        "masuk_token": 19,
+        "keluar_token": 112,
+        "total_token": 131,
+        "graph_traces": [
+          {
+            "tool": "trace_gene_compound_effect",
+            "args": {
+              "gene": "BRAF"
+            },
+            "output": "Rantai Multi-Hop untuk Gene 'BRAF':\n  Penyakit yang berasosiasi langsung dengan gen ini: melanoma, breast cancer, liver cancer, thyroid cancer, bone cancer, kidney cancer, adrenal gland cancer, colon cancer, hematologic cancer, lung cancer\n1. Compound pengikat (BINDS): Sorafenib\n   -> Mengobati/meringankan Disease : TREATS: liver cancer, TREATS: thyroid cancer, TREATS: kidney cancer\n   -> Menyebabkan SideEffect (CAUSES): Skin exfoliation, Hepatic pain, Connective tissue disorder, Haemoglobin decreased, Acute coronary syndrome, Dizziness, Haematoma, Alopecia\n2. Compound pengikat (BINDS): Vemurafenib\n   -> Mengobati/meringankan Disease : TREATS: melanoma, TREATS: skin cancer\n   -> Menyebabkan SideEffect (CAUSES): Paralysis, Connective tissue disorder, Dizziness, Alopecia, Nausea, Keratosis pilaris, Eosinophilia, Infestation NOS\n3. Compound pengikat (BINDS): Nilotinib\n   -> Mengobati/meringankan Disease : TREATS: hematologic cancer\n   -> Menyebabkan SideEffect (CAUSES): Subileus, Skin exfoliation, Gastrointestinal haemorrhage, Oral candidiasis, Blood parathyroid hormone increased, Leukocytosis, Dermatitis bullous, Connective tissue disorder\n4. Compound pengikat (BINDS): Dabrafenib\n   -> Mengobati/meringankan Disease : tidak tercatat terapi langsung\n   -> Menyebabkan SideEffect (CAUSES): Dermatitis bullous, Connective tissue disorder, Dizziness, Alopecia, Pancreatitis, Rash vesicular, Nausea, Rash pustular\n5. Compound pengikat (BINDS): Regorafenib\n   -> Mengobati/meringankan Disease : tidak tercatat terapi langsung\n   -> Menyebabkan SideEffect (CAUSES): Connective tissue disorder, Acute coronary syndrome, Alopecia, Nausea, Infestation NOS, Myocardial infarction, International normalised ratio increased, Malnutrition"
+          }
+        ]
+      },
+      "selisih_token_persen": -48.63
+    },
+    {
+      "no": 4,
+      "id": "Q4",
+      "category": "Multi-hop 2 hop (Limit 15)",
+      "question": "Efek samping apa saja yang ditimbulkan oleh obat-obat untuk mengobati hipertensi?",
+      "without_graphrag": {
+        "answer": "Obat-obat untuk mengobati hipertensi (tekanan darah tinggi) dapat menimbulkan berbagai efek samping, tergantung pada jenis obat yang digunakan. Beberapa kelompok obat hipertensi dan efek sampingnya antara lain:\n\n1. **Diuretik (misalnya, Hydrochlorothiazide)**: Efek samping umum meliputi kehilangan cairan dan elektrolit (seperti natrium, kalium, dan magnesium), yang dapat menyebabkan kelelahan, kram otot, atau kejang. Jika digunakan bersamaan dengan obat lain, dapat meningkatkan risiko efek samping ini.\n\n2. **Beta-blocker (misalnya, Atenolol)**: Efek samping yang sering terjadi meliputi penurunan detak jantung, penurunan tekanan darah terlalu jauh, kelelahan, dan dalam kasus jarang, dapat menyebabkan gangguan respirasi atau kejang pada pasien dengan asma atau penyakit jantung koroner.\n\n3. **ACE inhibitor (misalnya, Lisinopril)**: Efek samping yang mungkin terjadi meliputi penurunan jumlah sel darah merah (anemia), peningkatan kadar kreatinin (gejala gagal ginjal), dan pada sebagian pasien, bisa menyebabkan batuk kering. Efek ini sering hilang setelah tubuh terbiasa.\n\n4. **Angiotensin II receptor blocker (ARBs) (misalnya, Losartan)**: Efek samping yang mungkin terjadi meliputi penurunan tekanan darah terlalu jauh, peningkatan kadar kreatinin, dan pada sebagian pasien, bisa menyebabkan pening atau kelelahan.\n\n5. **Calcium channel blocker (misalnya, Amlodipine)**: Efek samping yang sering termasuk pembengkakan (edema) pada kaki, penurunan tekanan darah terlalu jauh, dan dalam kasus jarang, bisa menyebabkan nyeri dada atau gangguan jantung.\n\nEfek samping ini dapat bervariasi dari satu pasien ke pasien lainnya, tergantung pada kondisi kesehatan, usia, dan interaksi obat. Oleh karena itu, penggunaan obat hipertensi harus dipantau secara berkala oleh dokter untuk memastikan keamanan dan efektivitas terapi.",
+        "latency_sec": 17.51,
+        "masuk_token": 11,
+        "keluar_token": 238,
+        "total_token": 249
+      },
+      "with_graphrag": {
+        "answer": "Obat-obat yang digunakan untuk mengobati hipertensi dapat menimbulkan berbagai efek samping, seperti:\n\n- **Carvedilol**: Gastrointestinal haemorrhage, Rales, Diabetes mellitus, Renal impairment, Muscle relaxant therapy, Acute coronary syndrome, Dizziness, Alopecia.\n- **Clonidine**: Crying, Dizziness, Irritability, Alopecia, Sleep disturbance, Application site rash, Depression, Nausea.\n- **Captopril**: Rales, Dermatitis bullous, Diabetes mellitus, Serum potassium increased, Dizziness, Alopecia, Pancreatitis, Cholestasis.\n- **Amiloride**: Gastrointestinal haemorrhage, Serum potassium increased, Paralysis flaccid, Dizziness, Alopecia, Depression, Nausea, Neck pain.\n- **Propranolol**: Lassitude, Dizziness, Irritability, Alopecia, Depression, Nausea, Atrioventricular block, Erectile dysfunction.\n- **Spironolactone**: Dizziness, Drug eruption, Alopecia, Nausea, Eosinophilia, Erectile dysfunction, Gynaecomastia, Ataxia.\n- **Verapamil**: Paralysis, Acute coronary syndrome, Dizziness, Alopecia, Distress, Sleep disturbance, Cholestasis, Nausea.\n- **Atorvastatin**: Tidak tercatat efek samping.\n- **Bepridil**: Ventricular arrhythmia, Dizziness, Distress, Depression, Nausea, Loss of libido, Erectile dysfunction, Cardiac disorder.\n- **Bumetanide**: Serum creatinine increased, Dizziness, Pancreatitis, Cholestasis, Nausea, Gynaecomastia, Musculoskeletal pain, Renal failure.\n- **Felodipine**: Dizziness, Irritability, Nausea, Loss of libido, Erectile dysfunction, Leukocytoclastic vasculitis, Micturition urgency, Gynaecomastia.\n- **Fenoldopam**: Leukocytosis, Acute coronary syndrome, Dizziness, Nausea, Myocardial infarction, Lactic dehydrogenase activity increased, Angina pectoris, Constipation.\n- **Hydroflumethiazide**: Dizziness, Pancreatitis, Nausea, Aplastic anaemia, Xanthopsia, Rash, Constipation, Agitation.\n- **Losartan**: Skin exfoliation, Diabetes mellitus, Renal impairment, Serum creatinine increased, Dizziness, Sialoadenitis, Alopecia, Pancreatitis.\n- **Minoxidil**: Tidak tercatat efek samping.",
+        "latency_sec": 34.51,
+        "masuk_token": 11,
+        "keluar_token": 207,
+        "total_token": 218,
+        "graph_traces": [
+          {
+            "tool": "trace_disease_therapy_effect",
+            "args": {
+              "disease": "hypertension"
+            },
+            "output": "Rantai Multi-Hop untuk Disease 'hypertension':\n  Gene terkait (ASSOCIATES): EDN3, GNRH1, EPHA1, SLC2A3, GATA4, SOD2, PTGS1, PDGFA, NR3C1, ALOX5AP, BMPR2, HTR2B\n1. Compound: Carvedilol (TREATS)\n   -> Target Gene bersama    : PTGS1, XDH, HIF1A, ADRB1, ADRA1A, VEGFA\n   -> Menyebabkan SideEffect : Gastrointestinal haemorrhage, Rales, Diabetes mellitus, Renal impairment, Muscle relaxant therapy, Acute coronary syndrome, Dizziness, Alopecia\n2. Compound: Clonidine (TREATS)\n   -> Target Gene bersama    : ADRA1A, SLC6A2, CYP1A1, ADRA2B, CYP3A5, ADRA2A\n   -> Menyebabkan SideEffect : Crying, Dizziness, Irritability, Alopecia, Sleep disturbance, Application site rash, Depression, Nausea\n3. Compound: Captopril (TREATS)\n   -> Target Gene bersama    : MMP2, MMP9, ACE, REN, ALB, F2\n   -> Menyebabkan SideEffect : Rales, Dermatitis bullous, Diabetes mellitus, Serum potassium increased, Dizziness, Alopecia, Pancreatitis, Cholestasis\n4. Compound: Amiloride (TREATS)\n   -> Target Gene bersama    : SLC9A1, SCNN1G, SCNN1B, AOC1, SCNN1A\n   -> Menyebabkan SideEffect : Gastrointestinal haemorrhage, Serum potassium increased, Paralysis flaccid, Dizziness, Alopecia, Depression, Nausea, Neck pain\n5. Compound: Propranolol (TREATS)\n   -> Target Gene bersama    : ADRB1, HTR1B, CYP1A1, CYP3A5, ADRB2\n   -> Menyebabkan SideEffect : Lassitude, Dizziness, Irritability, Alopecia, Depression, Nausea, Atrioventricular block, Erectile dysfunction\n6. Compound: Spironolactone (TREATS)\n   -> Target Gene bersama    : NR3C1, CYP11B1, NR3C2, AR, CYP11B2\n   -> Menyebabkan SideEffect : Dizziness, Drug eruption, Alopecia, Nausea, Eosinophilia, Erectile dysfunction, Gynaecomastia, Ataxia\n7. Compound: Verapamil (TREATS)\n   -> Target Gene bersama    : CYP2C18, ABCC1, CYP3A5, SLC6A4, KCNJ11\n   -> Menyebabkan SideEffect : Paralysis, Acute coronary syndrome, Dizziness, Alopecia, Distress, Sleep disturbance, Cholestasis, Nausea\n8. Compound: Atorvastatin (TREATS)\n   -> Target Gene bersama    : HMGCR, ABCC1, AHR, CYP3A5\n   -> Menyebabkan SideEffect : tidak tercatat efek samping\n9. Compound: Bepridil (TREATS)\n   -> Target Gene bersama    : ATP1A1, CALM2, CALM1, KCNQ1\n   -> Menyebabkan SideEffect : Ventricular arrhythmia, Dizziness, Distress, Depression, Nausea, Loss of libido, Erectile dysfunction, Cardiac disorder\n10. Compound: Bumetanide (TREATS)\n   -> Target Gene bersama    : SLC12A1, SLC12A2, PTGS2, CA9\n   -> Menyebabkan SideEffect : Serum creatinine increased, Dizziness, Pancreatitis, Cholestasis, Nausea, Gynaecomastia, Musculoskeletal pain, Renal failure\n11. Compound: Felodipine (TREATS)\n   -> Target Gene bersama    : NR3C2, CALM2, CYP3A5, CALM1\n   -> Menyebabkan SideEffect : Dizziness, Irritability, Nausea, Loss of libido, Erectile dysfunction, Leukocytoclastic vasculitis, Micturition urgency, Gynaecomastia\n12. Compound: Fenoldopam (TREATS)\n   -> Target Gene bersama    : ADRA1A, ADRA2B, ADRA2A, DRD2\n   -> Menyebabkan SideEffect : Leukocytosis, Acute coronary syndrome, Dizziness, Nausea, Myocardial infarction, Lactic dehydrogenase activity increased, Angina pectoris, Constipation\n13. Compound: Hydroflumethiazide (TREATS)\n   -> Target Gene bersama    : SLC12A1, ATP1A1, SLC12A3, CA9\n   -> Menyebabkan SideEffect : Dizziness, Pancreatitis, Nausea, Aplastic anaemia, Xanthopsia, Rash, Constipation, Agitation\n14. Compound: Losartan (TREATS)\n   -> Target Gene bersama    : AGTR1, ACE, ALB, CYP3A5\n   -> Menyebabkan SideEffect : Skin exfoliation, Diabetes mellitus, Renal impairment, Serum creatinine increased, Dizziness, Sialoadenitis, Alopecia, Pancreatitis\n15. Compound: Minoxidil (TREATS)\n   -> Target Gene bersama    : PTGS1, KCNJ1, ABCC9, KCNJ11\n   -> Menyebabkan SideEffect : tidak tercatat efek samping"
+          }
+        ]
+      },
+      "selisih_token_persen": -12.45
+    },
+    {
+      "no": 5,
+      "id": "Q5",
+      "category": "Multi-hop 3+ hop / perbandingan",
+      "question": "Untuk penyakit asma, gen apa saja yang terkait, obat apa yang menargetkan gen tersebut, dan efek samping apa yang ditimbulkannya?",
+      "without_graphrag": {
+        "answer": "Penyakit asma adalah gangguan pernapasan kronis yang memiliki komponen genetik dan lingkungan. Beberapa gen yang terkait dengan asma termasuk **PTGS2 (Prostaglandin-Producing Enzyme 2)**, **IL4 (Interleukin 4)**, **IL13 (Interleukin 13)**, **GATA3**, dan **ORMDL3**. Gen-gen ini terlibat dalam regulasi respons imun, peradangan, dan pengembangan saluran pernapasan.\n\nObat yang menargetkan gen atau jalur yang terkait dengan asma umumnya tidak secara langsung menargetkan gen tertentu, tetapi menghambat protein atau jalur sinyal yang diatur oleh gen tersebut. Contohnya, **leukotriene receptor antagonists** seperti **Montelukast** menargetkan jalur leukotriene yang terlibat dalam inflamasi saluran pernapasan. Selain itu, **biologik** seperti **Omalizumab** (monoklonal antibody) menargetkan **IgE**, yang terkait dengan respons imun alergi yang menyebabkan asma.\n\nEfek samping dari obat-obat ini bervariasi. Misalnya, **Montelukast** dapat menyebabkan **gangguan tidur**, **mual**, atau **migrain**. **Omalizumab** bisa menimbulkan **reaksi alergi**, **demam**, atau **reaksi sitokinin**. Efek samping ini tergantung pada mekanisme kerja obat dan respons individu pasien. Penggunaan obat harus dipantau oleh dokter untuk meminimalkan risiko efek samping.",
+        "latency_sec": 12.2,
+        "masuk_token": 20,
+        "keluar_token": 152,
+        "total_token": 172
+      },
+      "with_graphrag": {
+        "answer": "Untuk penyakit asma, beberapa gen yang terkait meliputi FCER2, ADCY2, NR3C1, ALOX5AP, GSDMB, LTB4R, IL17A, ORMDL3, MYB, TLR4, TIMP3, dan STAT4. Obat-obat yang menargetkan gen-gen tersebut meliputi Dexamethasone, Dyphylline, Ketotifen, Nedocromil, Pseudoephedrine, Theophylline, Betamethasone, Epinephrine, Fluticasone Propionate, Montelukast, Prednisone, Triamcinolone, Zafirlukast, Zileuton, dan Aminophylline. Efek samping yang ditimbulkan oleh obat-obat tersebut meliputi kerusakan kulit, leukocytosis, dermatitis, diabetes mellitus, gangguan kognitif, dan lainnya.",
+        "latency_sec": 17.2,
+        "masuk_token": 20,
+        "keluar_token": 62,
+        "total_token": 82,
+        "graph_traces": [
+          {
+            "tool": "trace_disease_therapy_effect",
+            "args": {
+              "disease": "asthma"
+            },
+            "output": "Rantai Multi-Hop untuk Disease 'asthma':\n  Gene terkait (ASSOCIATES): FCER2, ADCY2, NR3C1, ALOX5AP, GSDMB, LTB4R, IL17A, ORMDL3, MYB, TLR4, TIMP3, STAT4\n1. Compound: Dexamethasone (TREATS)\n   -> Target Gene bersama    : NR3C1, NOS2, PTGS2\n   -> Menyebabkan SideEffect : Skin exfoliation, Leukocytosis, Dermatitis bullous, Diabetes mellitus, Loss of skin markings, Cognitive disorder, Vitreous floaters, Acute coronary syndrome\n2. Compound: Dyphylline (TREATS)\n   -> Target Gene bersama    : PDE4A, PDE4D, PDE4B\n   -> Menyebabkan SideEffect : Ventricular arrhythmia, Irritability, Nausea, Haematemesis, Muscle twitching, Albuminuria, Shock, Agitation\n3. Compound: Ketotifen (TREATS)\n   -> Target Gene bersama    : PDE4A, PDE4D, PDE4B\n   -> Menyebabkan SideEffect : Dizziness, Irritability, Sleep disturbance, Nausea, Conjunctival hyperaemia, Hepatic enzyme increased, Swelling of eyelid, Cystitis noninfective\n4. Compound: Nedocromil (TREATS)\n   -> Target Gene bersama    : PTGDR, CYSLTR1, CYSLTR2\n   -> Menyebabkan SideEffect : Dizziness, Nausea, Ear pain, Eosinophilia, Dyspepsia, Rash, Nasal congestion, Loeffler's syndrome\n5. Compound: Pseudoephedrine (PALLIATES)\n   -> Target Gene bersama    : IL2, ADRB2, TNF\n   -> Menyebabkan SideEffect : Prostatic hypertrophy, Dizziness, Irritability, Nausea, Benign prostatic hyperplasia, Acute retention of urine, Feeling abnormal, Dyspepsia\n6. Compound: Theophylline (TREATS)\n   -> Target Gene bersama    : PDE4A, PDE4D, PDE4B\n   -> Menyebabkan SideEffect : Ventricular arrhythmia, Dizziness, Irritability, Alopecia, Pulmonary function test decreased, Nausea, Haematemesis, Multifocal atrial tachycardia\n7. Compound: Betamethasone (TREATS)\n   -> Target Gene bersama    : NR3C1, PTGS2\n   -> Menyebabkan SideEffect : Skin exfoliation, Leukocytosis, Dermatitis bullous, Diabetes mellitus, Loss of skin markings, Cognitive disorder, Vitreous floaters, Acute coronary syndrome\n8. Compound: Epinephrine (PALLIATES)\n   -> Target Gene bersama    : ADRB2, TNF\n   -> Menyebabkan SideEffect : Skin exfoliation, Ventricular arrhythmia, Rales, Renal impairment, Excitability, Acute coronary syndrome, Dizziness, Nausea\n9. Compound: Fluticasone Propionate (TREATS)\n   -> Target Gene bersama    : NR3C1, PLA2G4A\n   -> Menyebabkan SideEffect : Oral candidiasis, Dermatitis bullous, Connective tissue disorder, Lacrimation, Diabetes mellitus, Dizziness, Irritability, Perennial allergic rhinitis\n10. Compound: Montelukast (TREATS)\n   -> Target Gene bersama    : ALOX5, CYSLTR1\n   -> Menyebabkan SideEffect : Hallucination, visual, Connective tissue disorder, Laryngitis, Dizziness, Irritability, Pancreatitis, Nausea, Vasculitic rash\n11. Compound: Prednisone (TREATS)\n   -> Target Gene bersama    : NR3C1, ALB\n   -> Menyebabkan SideEffect : Skin exfoliation, Gastrointestinal haemorrhage, Leukocytosis, Connective tissue disorder, Diabetes mellitus, Cognitive disorder, Acute coronary syndrome, Oesophagitis ulcerative\n12. Compound: Triamcinolone (TREATS)\n   -> Target Gene bersama    : NR3C1, PTGS2\n   -> Menyebabkan SideEffect : Skin exfoliation, Dermatitis bullous, Diabetes mellitus, Acute coronary syndrome, Oesophagitis ulcerative, Dizziness, Pancreatitis, Nausea\n13. Compound: Zafirlukast (TREATS)\n   -> Target Gene bersama    : CYSLTR1, CYSLTR2\n   -> Menyebabkan SideEffect : Dermatitis bullous, Dizziness, Sensory loss, Hepatitis fulminant, Nausea, Haematemesis, Vasculitic rash, Eosinophilia\n14. Compound: Zileuton (TREATS)\n   -> Target Gene bersama    : LTB4R, ALOX5\n   -> Menyebabkan SideEffect : Vaginal inflammation, Dizziness, Nausea, Neck pain, Feeling abnormal, Dyspepsia, Rash, Pruritus\n15. Compound: Aminophylline (TREATS)\n   -> Target Gene bersama    : PDE4A\n   -> Menyebabkan SideEffect : Skin exfoliation, Ventricular arrhythmia, Dizziness, Irritability, Alopecia, Pulmonary function test decreased, Nausea, Haematemesis"
+          }
+        ]
+      },
+      "selisih_token_persen": -52.33
+    }
+  ]
+}

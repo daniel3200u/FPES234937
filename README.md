@@ -30,8 +30,11 @@ Sistem tanya-jawab biomedis berbasis **Agentic Multi-Hop GraphRAG** menggunakan 
 | `main.py` | Sesi chat CLI interaktif **Dengan GraphRAG**. |
 | `app.py` | Antarmuka Web Streamlit (**Chat AI Biomedis** + **Eksplorasi Graph Neo4j Langsung**). |
 | `baseline_llm.py` | Sesi chat CLI interaktif *streaming* **Tanpa GraphRAG** (Baseline LLM murni). |
-| `eval_questions.json` | Daftar pertanyaan uji evaluasi (1-hop, 2-hop, dan 3+ hop). |
-| `evaluate.py` | Skrip evaluasi otomatis untuk membandingkan output **Tanpa GraphRAG** vs **Dengan GraphRAG**. |
+| `evaluate.py` | Skrip evaluasi otomatis untuk membandingkan output & token **Tanpa GraphRAG** vs **Dengan GraphRAG**. |
+| `judge.py` | Skrip **LLM-as-a-Judge** untuk menilai **ACC**, **EM**, dan deteksi halusinasi berdasarkan *Ground Truth*. |
+| `json_data/eval_questions.json` | Daftar 5 pertanyaan uji evaluasi beserta *Ground Truth* (`gold_answers`). |
+| `json_data/eval_results.json` | Hasil output evaluasi model & tabel token (Tanpa vs Dengan GraphRAG). |
+| `json_data/judge_results.json` | Hasil penilaian **ACC** & **EM** oleh LLM-as-a-Judge. |
 
 ---
 
@@ -44,7 +47,8 @@ Sistem tanya-jawab biomedis berbasis **Agentic Multi-Hop GraphRAG** menggunakan 
 
 2. **Atur file `.env`:**
    ```env
-   OPENAI_BASE_URL=https://8099-136-87-103-234.ngrok-free.app/v1
+   OPENAI_BASE_URL=https://xxxx.ngrok-free.app/v1
+   LLM_JUDGE_URL=https://yyyy.ngrok-free.app/v1
    OPENAI_API_KEY=Noblesse12
    LLM_MODEL=Qwen/Qwen3-8B-AWQ
 
@@ -152,8 +156,8 @@ while True:
 
 ---
 
-### 3. Evaluasi Otomatis (**Tanpa GraphRAG vs Dengan GraphRAG**)
-Daftar pertanyaan uji disimpan di dalam `eval_questions.json`:
+### 3. Evaluasi Otomatis & LLM-as-a-Judge (**Tanpa GraphRAG vs Dengan GraphRAG**)
+Daftar pertanyaan uji beserta *Ground Truth* disimpan di dalam `json_data/eval_questions.json`:
 
 | ID | Kategori | Pertanyaan Uji |
 | :--- | :--- | :--- |
@@ -163,11 +167,12 @@ Daftar pertanyaan uji disimpan di dalam `eval_questions.json`:
 | **Q4** | Multi-hop 2 hop (Limit 15) | *Efek samping apa saja yang ditimbulkan oleh obat-obat untuk mengobati hipertensi?* |
 | **Q5** | Multi-hop 3+ hop / perbandingan | *Untuk penyakit asma, gen apa saja yang terkait, obat apa yang menargetkan gen tersebut, dan efek samping apa yang ditimbulkannya?* |
 
-Untuk mengeksekusi seluruh pertanyaan di `eval_questions.json` pada kedua kondisi (**Tanpa GraphRAG** dan **Dengan GraphRAG**) sekaligus menyimpan hasilnya:
-
-```powershell
-python evaluate.py
-```
-
-Setelah selesai, skrip otomatis menghasilkan file JSON hasil evaluasi:
-- **`eval_results.json`** — Memuat tabel statistik token (`masuk_tanpa`, `keluar_tanpa`, `total_tanpa`, `masuk_dengan`, `keluar_dengan`, `total_dengan`, `selisih_persen`, beserta `rata_rata`) serta jawaban lengkap, latensi, dan bukti query Neo4j pada kedua kondisi.
+1. **Jalankan generasi jawaban & perhitungan token (`json_data/eval_results.json`):**
+   ```powershell
+   python evaluate.py
+   ```
+2. **Jalankan penilaian ACC & EM menggunakan LLM-as-a-Judge (`json_data/judge_results.json`):**
+   *(Pastikan `LLM_JUDGE_URL` di `.env` sudah diisi)*
+   ```powershell
+   python judge.py
+   ```

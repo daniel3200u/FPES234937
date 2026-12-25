@@ -1,0 +1,44 @@
+[
+  {
+    "id": "Q1",
+    "category": "Fakta satu hop",
+    "question": "apa efek samping obat ibuprofen ?",
+    "gold_answers": [
+      "perdarahan saluran cerna, waktu pembekuan darah diperpanjang, dermatitis bulosa, penurunan hemoglobin, kelelahan, gangguan ginjal, gangguan kognitif, penyakit Crohn, pusing, leukomalacia periventrikular, rambut rontok, buta warna, pancreatitis, kolesistasis.",
+      "Gastrointestinal haemorrhage, Bleeding time prolonged, Dermatitis bullous, Haemoglobin decreased, Exhaustion, Renal impairment, Cognitive disorder, Crohn's disease, Acute coronary syndrome, Dizziness, Periventricular leukomalacia, Alopecia, Scotoma, Pancreatitis, Cholestasis"
+    ]
+  },
+  {
+    "id": "Q2",
+    "category": "Fakta satu hop",
+    "question": "penyakit apa yang diobati oleh aspirin ?",
+    "gold_answers": [
+      "Kawasaki Disease, Coronary Artery Disease",
+      "Kawasaki Disease,Cornorary Artery Disease"
+    ]
+  },
+  {
+    "id": "Q3",
+    "category": "Multi-hop 2 hop",
+    "question": "Senyawa obat apa saja yang mengikat gen BRAF, dan penyakit apa saja yang dapat diobati oleh masing-masing senyawa tersebut?",
+    "gold_answers": [
+      "Penyakit yang berasosiasi langsung dengan gen ini: melanoma, breast cancer, liver cancer, thyroid cancer, bone cancer, kidney cancer, adrenal gland cancer, colon cancer, hematologic cancer, lung cancer\n1. Compound pengikat (BINDS): Sorafenib\n   -> Mengobati/meringankan Disease : TREATS: liver cancer, TREATS: thyroid cancer, TREATS: kidney cancer\n   -> Menyebabkan SideEffect (CAUSES): Skin exfoliation, Hepatic pain, Connective tissue disorder, Haemoglobin decreased, Acute coronary syndrome, Dizziness, Haematoma, Alopecia\n2. Compound pengikat (BINDS): Vemurafenib\n   -> Mengobati/meringankan Disease : TREATS: melanoma, TREATS: skin cancer\n   -> Menyebabkan SideEffect (CAUSES): Paralysis, Connective tissue disorder, Dizziness, Alopecia, Nausea, Keratosis pilaris, Eosinophilia, Infestation NOS\n3. Compound pengikat (BINDS): Nilotinib\n   -> Mengobati/meringankan Disease : TREATS: hematologic cancer\n   -> Menyebabkan SideEffect (CAUSES): Subileus, Skin exfoliation, Gastrointestinal haemorrhage, Oral candidiasis, Blood parathyroid hormone increased, Leukocytosis, Dermatitis bullous, Connective tissue disorder\n4. Compound pengikat (BINDS): Dabrafenib\n   -> Mengobati/meringankan Disease : tidak tercatat terapi langsung\n   -> Menyebabkan SideEffect (CAUSES): Dermatitis bullous, Connective tissue disorder, Dizziness, Alopecia, Pancreatitis, Rash vesicular, Nausea, Rash pustular\n5. Compound pengikat (BINDS): Regorafenib\n   -> Mengobati/meringankan Disease : tidak tercatat terapi langsung\n   -> Menyebabkan SideEffect (CAUSES): Connective tissue disorder, Acute coronary syndrome, Alopecia, Nausea, Infestation NOS, Myocardial infarction, International normalised ratio increased, Malnutrition"
+    ]
+  },
+  {
+    "id": "Q4",
+    "category": "Multi-hop 2 hop (Limit 15)",
+    "question": "Efek samping apa saja yang ditimbulkan oleh obat-obat untuk mengobati hipertensi?",
+    "gold_answers": [
+      "Gene terkait (ASSOCIATES): EDN3, GNRH1, EPHA1, SLC2A3, GATA4, SOD2, PTGS1, PDGFA, NR3C1, ALOX5AP, BMPR2, HTR2B\n1. Compound: Carvedilol (TREATS)\n   -> Target Gene bersama    : PTGS1, XDH, HIF1A, ADRB1, ADRA1A, VEGFA\n   -> Menyebabkan SideEffect : Gastrointestinal haemorrhage, Rales, Diabetes mellitus, Renal impairment, Muscle relaxant therapy, Acute coronary syndrome, Dizziness, Alopecia\n2. Compound: Clonidine (TREATS)\n   -> Target Gene bersama    : ADRA1A, SLC6A2, CYP1A1, ADRA2B, CYP3A5, ADRA2A\n   -> Menyebabkan SideEffect : Crying, Dizziness, Irritability, Alopecia, Sleep disturbance, Application site rash, Depression, Nausea\n3. Compound: Captopril (TREATS)\n   -> Target Gene bersama    : MMP2, MMP9, ACE, REN, ALB, F2\n   -> Menyebabkan SideEffect : Rales, Dermatitis bullous, Diabetes mellitus, Serum potassium increased, Dizziness, Alopecia, Pancreatitis, Cholestasis\n4. Compound: Amiloride (TREATS)\n   -> Target Gene bersama    : SLC9A1, SCNN1G, SCNN1B, AOC1, SCNN1A\n   -> Menyebabkan SideEffect : Gastrointestinal haemorrhage, Serum potassium increased, Paralysis flaccid, Dizziness, Alopecia, Depression, Nausea, Neck pain\n5. Compound: Propranolol (TREATS)\n   -> Target Gene bersama    : ADRB1, HTR1B, CYP1A1, CYP3A5, ADRB2\n   -> Menyebabkan SideEffect : Lassitude, Dizziness, Irritability, Alopecia, Depression, Nausea, Atrioventricular block, Erectile dysfunction\n6. Compound: Spironolactone (TREATS)\n   -> Target Gene bersama    : NR3C1, CYP11B1, NR3C2, AR, CYP11B2\n   -> Menyebabkan SideEffect : Dizziness, Drug eruption, Alopecia, Nausea, Eosinophilia, Erectile dysfunction, Gynaecomastia, Ataxia\n7. Compound: Verapamil (TREATS)\n   -> Target Gene bersama    : CYP2C18, ABCC1, CYP3A5, SLC6A4, KCNJ11\n   -> Menyebabkan SideEffect : Paralysis, Acute coronary syndrome, Dizziness, Alopecia, Distress, Sleep disturbance, Cholestasis, Nausea\n8. Compound: Atorvastatin (TREATS)\n   -> Target Gene bersama    : HMGCR, ABCC1, AHR, CYP3A5\n   -> Menyebabkan SideEffect : tidak tercatat efek samping\n9. Compound: Bepridil (TREATS)\n   -> Target Gene bersama    : ATP1A1, CALM2, CALM1, KCNQ1\n   -> Menyebabkan SideEffect : Ventricular arrhythmia, Dizziness, Distress, Depression, Nausea, Loss of libido, Erectile dysfunction, Cardiac disorder\n10. Compound: Bumetanide (TREATS)\n   -> Target Gene bersama    : SLC12A1, SLC12A2, PTGS2, CA9\n   -> Menyebabkan SideEffect : Serum creatinine increased, Dizziness, Pancreatitis, Cholestasis, Nausea, Gynaecomastia, Musculoskeletal pain, Renal failure\n11. Compound: Felodipine (TREATS)\n   -> Target Gene bersama    : NR3C2, CALM2, CYP3A5, CALM1\n   -> Menyebabkan SideEffect : Dizziness, Irritability, Nausea, Loss of libido, Erectile dysfunction, Leukocytoclastic vasculitis, Micturition urgency, Gynaecomastia\n12. Compound: Fenoldopam (TREATS)\n   -> Target Gene bersama    : ADRA1A, ADRA2B, ADRA2A, DRD2\n   -> Menyebabkan SideEffect : Leukocytosis, Acute coronary syndrome, Dizziness, Nausea, Myocardial infarction, Lactic dehydrogenase activity increased, Angina pectoris, Constipation\n13. Compound: Hydroflumethiazide (TREATS)\n   -> Target Gene bersama    : SLC12A1, ATP1A1, SLC12A3, CA9\n   -> Menyebabkan SideEffect : Dizziness, Pancreatitis, Nausea, Aplastic anaemia, Xanthopsia, Rash, Constipation, Agitation\n14. Compound: Losartan (TREATS)\n   -> Target Gene bersama    : AGTR1, ACE, ALB, CYP3A5\n   -> Menyebabkan SideEffect : Skin exfoliation, Diabetes mellitus, Renal impairment, Serum creatinine increased, Dizziness, Sialoadenitis, Alopecia, Pancreatitis\n15. Compound: Minoxidil (TREATS)\n   -> Target Gene bersama    : PTGS1, KCNJ1, ABCC9, KCNJ11\n   -> Menyebabkan SideEffect : tidak tercatat efek samping"
+    ]
+  },
+  {
+    "id": "Q5",
+    "category": "Multi-hop 3+ hop / perbandingan",
+    "question": "Untuk penyakit asma, gen apa saja yang terkait, obat apa yang menargetkan gen tersebut, dan efek samping apa yang ditimbulkannya?",
+    "gold_answers": [
+      "GENE: FCER2, ADCY2, NR3C1, ALOX5AP, GSDMB, LTB4R, IL17A, ORMDL3, MYB, TLR4, TIMP3, STAT4\nOBAT: Dexamethasone, Dyphylline, Ketotifen, Nedocromil, Pseudoephedrine, Theophylline, Betamethasone, Epinephrine, Fluticasone Propionate, dan Montelukast\nSide Effect: Skin exfoliation, Leukocytosis, Dermatitis bullous, Diabetes mellitus, Loss of skin markings, Cognitive disorder, Vitreous floaters, Acute coronary syndrome, Ventricular arrhythmia, Irritability, Nausea, Haematemesis, Muscle twitching, Albuminuria, Shock, Agitation, Dizziness, Sleep disturbance, Conjunctival hyperaemia, Hepatic enzyme increased, Swelling of eyelid, Cystitis noninfective, Ear pain, Eosinophilia, Dyspepsia, Rash, Nasal congestion, Loeffler's syndrome, Prostatic hypertrophy, Benign prostatic hyperplasia, Acute retention of urine, Feeling abnormal, Alopecia, Pulmonary function test decreased, Multifocal atrial tachycardia, Rales, Renal impairment, Excitability, Oral candidiasis, Connective tissue disorder, Lacrimation, Perennial allergic rhinitis, Hallucination, visual, Laryngitis, Pancreatitis, Vasculitic rash."
+    ]
+  }
+]

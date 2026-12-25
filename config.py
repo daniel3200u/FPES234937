@@ -18,6 +18,7 @@ def _normalize_base_url(raw_url: str | None) -> str | None:
 # vLLM umumnya tidak mewajibkan API key (cukup "EMPTY"), kecuali diset via --api-key di Kaggle
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY") or "EMPTY"
 OPENAI_BASE_URL = _normalize_base_url(os.getenv("OPENAI_BASE_URL"))
+LLM_JUDGE_URL = _normalize_base_url(os.getenv("LLM_JUDGE_URL"))
 LLM_MODEL = os.getenv("LLM_MODEL", "auto").strip() or "auto"
 
 NEO4J_URI = os.getenv("NEO4J_URI", "neo4j+s://700acbec.databases.neo4j.io")

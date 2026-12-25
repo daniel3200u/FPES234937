@@ -12,7 +12,7 @@ def count_tokens(text: str) -> int:
     return len(text.split()) if text else 0
 
 
-async def run_evaluation(questions_file: str = "eval_questions.json", output_json: str = "eval_results.json") -> None:
+async def run_evaluation(questions_file: str = "json_data/eval_questions.json", output_json: str = "json_data/eval_results.json") -> None:
     questions = json.loads(Path(questions_file).read_text(encoding="utf-8"))
     llm, agent = await build_agent(system_prompt=DEFAULT_SYSTEM_PROMPT)
     active_model = llm.model_name
@@ -52,9 +52,11 @@ async def run_evaluation(questions_file: str = "eval_questions.json", output_jso
     n = len(token_rows) or 1
     rata_rata = {"masuk_tanpa": round(sum(r["masuk_tanpa"] for r in token_rows) / n, 2), "keluar_tanpa": round(sum(r["keluar_tanpa"] for r in token_rows) / n, 2), "total_tanpa": round(sum(r["total_tanpa"] for r in token_rows) / n, 2), "masuk_dengan": round(sum(r["masuk_dengan"] for r in token_rows) / n, 2), "keluar_dengan": round(sum(r["keluar_dengan"] for r in token_rows) / n, 2), "total_dengan": round(sum(r["total_dengan"] for r in token_rows) / n, 2), "selisih_persen": round(sum(r["selisih_persen"] for r in token_rows) / n, 2)}
 
+    out_path = Path(output_json)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"evaluated_at": datetime.now().isoformat(timespec="seconds"), "endpoint": OPENAI_BASE_URL, "model": active_model, "tabel_token": {"per_pertanyaan": token_rows, "rata_rata": rata_rata}, "results": eval_items}
-    Path(output_json).write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Hasil evaluasi tersimpan di: {Path(output_json).resolve()}")
+    out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Hasil evaluasi tersimpan di: {out_path.resolve()}")
 
 
 if __name__ == "__main__":
