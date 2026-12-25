@@ -1,3 +1,4 @@
+import re
 import sys
 from pathlib import Path
 import httpx
@@ -25,14 +26,23 @@ from graph import (
 )
 
 
+def strip_thinking(text: str) -> str:
+    """Bersihkan blok <think>...</think> (khususnya pada model penalaran seperti Qwen3)."""
+    cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL)
+    # Jika tag <think> terpotong tanpa penutup
+    if "<think>" in cleaned:
+        cleaned = cleaned.split("</think>")[-1].replace("<think>", "")
+    return cleaned.strip()
+
+
 def extract_text(message: BaseMessage) -> str:
-    """Ambil teks bersih dari AIMessage."""
+    """Ambil teks bersih dari AIMessage (otomatis membersihkan tag <think> Qwen3)."""
     if isinstance(message.content, str):
-        return message.content
+        return strip_thinking(message.content)
     text_attr = getattr(message, "text", None)
     if isinstance(text_attr, str) and text_attr:
-        return text_attr
-    return str(message.content)
+        return strip_thinking(text_attr)
+    return strip_thinking(str(message.content))
 
 
 def detect_vllm_model(base_url: str, api_key: str) -> str:
@@ -224,8 +234,8 @@ async def _fallback_graph_rag_turn(
         graph_context = trace_gene_pathway(gene=parts[1], limit=10)
         tool_traces.append({"tool": "trace_gene_pathway (GraphRAG)", "args": {"gene": parts[1]}, "output": graph_context})
     elif kind == "DISEASE" and len(parts) >= 2 and parts[1]:
-        graph_context = trace_disease_pathway(disease=parts[1], limit=10)
-        tool_traces.append({"tool": "trace_disease_pathway (GraphRAG)", "args": {"disease": parts[1]}, "output": graph_context})
+        graph_context = trace_disease_pathway(disease=parts[1], limit=15)
+        tool_traces.append({"tool": "trace_disease_pathway (GraphRAG)", "args": {"disease": parts[1], "limit": 15}, "output": graph_context})
     elif kind == "PATH" and len(parts) >= 3 and parts[1] and parts[2]:
         graph_context = find_path_between_entities(entity_a=parts[1], entity_b=parts[2], max_hops=3)
         tool_traces.append({"tool": "find_path_between_entities (GraphRAG)", "args": {"entity_a": parts[1], "entity_b": parts[2]}, "output": graph_context})

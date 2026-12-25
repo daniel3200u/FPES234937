@@ -1,0 +1,27 @@
+[
+  {
+    "id": "Q1",
+    "category": "Fakta satu hop",
+    "question": "apa efek samping obat ibuprofen ?"
+  },
+  {
+    "id": "Q2",
+    "category": "Fakta satu hop",
+    "question": "penyakit apa yang diobati oleh aspirin ?"
+  },
+  {
+    "id": "Q3",
+    "category": "Multi-hop 2 hop",
+    "question": "Senyawa obat apa saja yang mengikat gen BRAF, dan penyakit apa saja yang dapat diobati oleh masing-masing senyawa tersebut?"
+  },
+  {
+    "id": "Q4",
+    "category": "Multi-hop 2 hop (Limit 15)",
+    "question": "Efek samping apa saja yang ditimbulkan oleh obat-obat untuk mengobati hipertensi?"
+  },
+  {
+    "id": "Q5",
+    "category": "Multi-hop 3+ hop / perbandingan",
+    "question": "Untuk penyakit asma, gen apa saja yang terkait, obat apa yang menargetkan gen tersebut, dan efek samping apa yang ditimbulkannya?"
+  }
+]

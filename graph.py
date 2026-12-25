@@ -19,6 +19,7 @@ VALID_LABELS = {
 ENTITY_ALIASES = {
     "aspirin": "Acetylsalicylic acid",
     "asetosal": "Acetylsalicylic acid",
+    "ibuprofen": "Ibuprofen",
     "paracetamol": "Acetaminophen",
     "parasetamol": "Acetaminophen",
     "tylenol": "Acetaminophen",
@@ -313,7 +314,7 @@ def trace_gene_pathway(gene: str, limit: int = 10) -> str:
     return "\n".join(lines)
 
 
-def trace_disease_pathway(disease: str, limit: int = 10) -> str:
+def trace_disease_pathway(disease: str, limit: int = 15) -> str:
     """
     Telusuri rantai 2-3 hop mulai dari Disease (hanya menampilkan nama entitas, tanpa ID):
     (Disease) -[:ASSOCIATES]-> (Gene) <-[:BINDS]- (Compound) -[:CAUSES]-> (SideEffect)
@@ -721,7 +722,7 @@ def trace_gene_compound_effect(gene: str, limit: int = 10) -> str:
 
 
 @tool
-def trace_disease_therapy_effect(disease: str, limit: int = 10) -> str:
+def trace_disease_therapy_effect(disease: str, limit: int = 15) -> str:
     """
     Tool multi-hop (2-3 hop) mulai dari sebuah Disease (penyakit):
     Melacak Gene yang berasosiasi dengan Disease tersebut, Compound/obat yang mengobatinya (TREATS/PALLIATES)
