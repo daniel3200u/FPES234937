@@ -1,8 +1,8 @@
 import asyncio
 import sys
 
-from config import DEFAULT_SYSTEM_PROMPT, OPENAI_BASE_URL
-from llm import build_agent, run_chat_turn
+from configs.config import DEFAULT_SYSTEM_PROMPT, OPENAI_BASE_URL
+from src.llm import build_agent, run_chat_turn
 
 
 async def chat_session(

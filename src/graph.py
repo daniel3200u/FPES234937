@@ -1,6 +1,6 @@
 from langchain_core.tools import tool
 from neo4j import GraphDatabase
-from config import NEO4J_PASSWORD, NEO4J_URI, NEO4J_USERNAME
+from configs.config import NEO4J_URI, require_neo4j_config
 
 _ACTIVE_NEO4J_URI: str = NEO4J_URI
 
@@ -42,10 +42,12 @@ def normalize_entity_name(raw_entity: str) -> str:
 def query_neo4j(cypher: str, **params) -> list[dict]:
     """Query langsung ke Neo4j AuraDB (mencoba skema SSL/Bolt AuraDB jika neo4j+s gagal routing)."""
     global _ACTIVE_NEO4J_URI
+    neo4j_uri, neo4j_user, neo4j_pass = require_neo4j_config()
+    active_uri = _ACTIVE_NEO4J_URI or neo4j_uri
 
-    candidate_uris = [_ACTIVE_NEO4J_URI]
-    if "://" in _ACTIVE_NEO4J_URI:
-        host_part = _ACTIVE_NEO4J_URI.split("://", 1)[1]
+    candidate_uris = [active_uri]
+    if "://" in active_uri:
+        host_part = active_uri.split("://", 1)[1]
         for scheme in ("neo4j+s", "neo4j+ssc", "bolt+s", "bolt+ssc"):
             alt_uri = f"{scheme}://{host_part}"
             if alt_uri not in candidate_uris:
@@ -55,7 +57,7 @@ def query_neo4j(cypher: str, **params) -> list[dict]:
     for uri in candidate_uris:
         driver = GraphDatabase.driver(
             uri,
-            auth=(NEO4J_USERNAME, NEO4J_PASSWORD),
+            auth=(neo4j_user, neo4j_pass),
             connection_timeout=8.0,
         )
         try:
@@ -500,7 +502,7 @@ def find_top_central_nodes(
         if not records:
             return (
                 f"Skor Betweenness Centrality untuk {clean_label} belum terisi di Neo4j. "
-                "Jalankan 'python compute_metrics.py' satu kali untuk menghitung dan menyimpan skor Betweenness & Louvain."
+                "Jalankan 'python scripts/compute_metrics.py' satu kali untuk menghitung dan menyimpan skor Betweenness & Louvain."
             )
         lines = [f"Top {len(records)} {clean_label} dengan Betweenness Centrality (peran jembatan/bridge) tertinggi:"]
         for idx, rec in enumerate(records, start=1):
@@ -671,7 +673,7 @@ def find_louvain_community_members(entity: str, limit: int = 15) -> str:
     if head["community_id"] is None:
         return (
             f"Entitas '{head['target_name']}' ditemukan, namun label Louvain Community belum tersimpan di Neo4j. "
-            "Jalankan 'python compute_metrics.py' satu kali untuk menghitung dan menyimpan klaster Louvain."
+            "Jalankan 'python scripts/compute_metrics.py' satu kali untuk menghitung dan menyimpan klaster Louvain."
         )
 
     lines = [

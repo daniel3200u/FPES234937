@@ -2,14 +2,14 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import streamlit as st
 
-from config import (
+from configs.config import (
     DEFAULT_SYSTEM_PROMPT,
     LLM_MODEL,
     NEO4J_URI,
     OPENAI_API_KEY,
     OPENAI_BASE_URL,
 )
-from graph import (
+from src.graph import (
     find_louvain_community_members,
     find_path_between_entities,
     find_similar_nodes,
@@ -18,7 +18,7 @@ from graph import (
     trace_disease_pathway,
     trace_gene_pathway,
 )
-from llm import build_agent, run_chat_turn
+from src.llm import build_agent, run_chat_turn
 
 
 def run_async(coro):
@@ -75,7 +75,7 @@ with st.sidebar:
         step=0.1,
     )
 
-    st.caption(f"Neo4j Target: `{NEO4J_URI}`")
+    st.caption(f"Neo4j Target: `{NEO4J_URI or '(belum diset di .env)'}`")
 
     if st.button("🗑️ Reset Riwayat Chat", use_container_width=True):
         st.session_state.ui_messages = []

@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+hetionet-v1.0.json.bz2
+*.part

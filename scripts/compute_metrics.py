@@ -1,12 +1,17 @@
 import bz2
 import json
+import sys
 from collections import defaultdict
+from pathlib import Path
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import networkx as nx
 from neo4j import GraphDatabase
 
-from config import NEO4J_PASSWORD, NEO4J_URI, NEO4J_USERNAME
+from configs.config import PROJECT_ROOT, require_neo4j_config
 
-BZ2_PATH = "hetionet-v1.0.json.bz2"
+BZ2_PATH = PROJECT_ROOT / "hetionet-v1.0.json.bz2"
 BATCH_SIZE = 5000
 
 LABEL_MAP = {
@@ -25,9 +30,10 @@ EXCLUDED_KINDS = {
 
 
 def get_working_driver():
-    candidate_uris = [NEO4J_URI]
-    if "://" in NEO4J_URI:
-        host_part = NEO4J_URI.split("://", 1)[1]
+    neo4j_uri, neo4j_user, neo4j_pass = require_neo4j_config()
+    candidate_uris = [neo4j_uri]
+    if "://" in neo4j_uri:
+        host_part = neo4j_uri.split("://", 1)[1]
         for scheme in ("neo4j+s", "neo4j+ssc", "bolt+s", "bolt+ssc"):
             alt = f"{scheme}://{host_part}"
             if alt not in candidate_uris:
@@ -37,7 +43,7 @@ def get_working_driver():
     for uri in candidate_uris:
         driver = GraphDatabase.driver(
             uri,
-            auth=(NEO4J_USERNAME, NEO4J_PASSWORD),
+            auth=(neo4j_user, neo4j_pass),
             connection_timeout=10.0,
         )
         try:
