@@ -75,7 +75,7 @@ with st.sidebar:
         step=0.1,
     )
 
-    st.caption(f"Neo4j Target: `{NEO4J_URI or '(belum diset di .env)'}`")
+    st.caption(f"Neo4j Target: `{NEO4J_URI}`")
 
     if st.button("🗑️ Reset Riwayat Chat", use_container_width=True):
         st.session_state.ui_messages = []
